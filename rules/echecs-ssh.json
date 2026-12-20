@@ -1,0 +1,18 @@
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "term": {
+            "event.dataset": "system.auth"
+          }
+        },
+        {
+          "term": {
+            "system.auth.ssh.event": "Failed"
+          }
+        }
+      ]
+    }
+  }
+}

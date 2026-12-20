@@ -1,0 +1,10 @@
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {"term": {"winlog.channel": "System"}},
+        {"term": {"winlog.event_id": "7045"}}
+      ]
+    }
+  }
+}

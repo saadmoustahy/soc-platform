@@ -1,0 +1,11 @@
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {"term": {"winlog.channel": "Security"}},
+        {"term": {"winlog.event_id": "4624"}},
+        {"term": {"winlog.event_data.LogonType": "10"}}
+      ]
+    }
+  }
+}

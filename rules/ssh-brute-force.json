@@ -1,0 +1,14 @@
+{
+  "query": {
+    "bool": {
+      "filter": [
+        {"term": {"event.dataset": "system.auth"}},
+        {"term": {"system.auth.ssh.event": "Failed"}},
+        {"exists": {"field": "source.ip"}}
+      ],
+      "must_not": [
+        {"terms": {"source.ip": ["127.0.0.1", "::1"]}}
+      ]
+    }
+  }
+}

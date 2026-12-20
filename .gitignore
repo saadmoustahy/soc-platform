@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.log
+*.evtx
+*.sql.gz
+*.dump
+secrets/
+certs/
+logs/
+volumes/

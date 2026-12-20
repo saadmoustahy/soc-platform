@@ -1,0 +1,14 @@
+{
+  "query": {
+    "bool": {
+      "filter": [
+        { "term": { "winlog.channel": "Security" } },
+        { "term": { "winlog.event_id": "4625" } }
+      ],
+      "must_not": [
+        { "term": { "winlog.event_data.IpAddress": "127.0.0.1" } },
+        { "term": { "winlog.event_data.IpAddress": "::1" } }
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+services:
+  guac-db:
+    image: mariadb:11.4
+    container_name: guac-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in guacamole/.env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Set MYSQL_DATABASE in guacamole/.env}
+      MYSQL_USER: ${MYSQL_USERNAME:?Set MYSQL_USERNAME in guacamole/.env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in guacamole/.env}
+    volumes:
+    - guac-db-data:/var/lib/mysql
+    networks:
+    - guacamole
+    healthcheck:
+      test:
+      - CMD
+      - healthcheck.sh
+      - --connect
+      - --innodb_initialized
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  guacd:
+    image: guacamole/guacd:1.6.0
+    container_name: guacd
+    restart: unless-stopped
+    networks:
+    - guacamole
+  guacamole:
+    image: guacamole/guacamole:1.6.0
+    container_name: guacamole
+    restart: unless-stopped
+    depends_on:
+      guac-db:
+        condition: service_healthy
+      guacd:
+        condition: service_started
+    environment:
+      GUACD_HOSTNAME: guacd
+      MYSQL_HOSTNAME: guac-db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Set MYSQL_DATABASE in guacamole/.env}
+      MYSQL_USERNAME: ${MYSQL_USERNAME:?Set MYSQL_USERNAME in guacamole/.env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in guacamole/.env}
+      TOTP_ENABLED: 'true'
+      TOTP_ISSUER: SOC-Platform
+      TOTP_DIGITS: '6'
+      TOTP_PERIOD: '30'
+      TOTP_MODE: sha1
+      BAN_ENABLED: 'true'
+      REMOTE_IP_VALVE_ENABLED: 'true'
+    ports:
+    - 127.0.0.1:8090:8080
+    networks:
+    - guacamole
+networks:
+  guacamole:
+    name: guacamole
+volumes:
+  guac-db-data:
+    name: guacamole_guac-db-data

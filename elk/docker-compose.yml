@@ -1,0 +1,61 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.19.11
+    container_name: elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: 'true'
+      xpack.security.transport.ssl.enabled: 'true'
+      xpack.security.transport.ssl.verification_mode: certificate
+      xpack.security.transport.ssl.certificate: /usr/share/elasticsearch/config/certs/elasticsearch/elasticsearch.crt
+      xpack.security.transport.ssl.key: /usr/share/elasticsearch/config/certs/elasticsearch/elasticsearch.key
+      xpack.security.transport.ssl.certificate_authorities: /usr/share/elasticsearch/config/certs/ca/ca.crt
+      xpack.security.http.ssl.enabled: 'true'
+      xpack.security.http.ssl.certificate: /usr/share/elasticsearch/config/certs/elasticsearch/elasticsearch.crt
+      xpack.security.http.ssl.key: /usr/share/elasticsearch/config/certs/elasticsearch/elasticsearch.key
+      xpack.security.http.ssl.certificate_authorities: /usr/share/elasticsearch/config/certs/ca/ca.crt
+      ES_JAVA_OPTS: -Xms2g -Xmx2g
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+    - es-data:/usr/share/elasticsearch/data
+    - ./certs:/usr/share/elasticsearch/config/certs:ro
+    ports:
+    - ${SOC_BIND_ADDRESS:-127.0.0.1}:9200:9200
+    networks:
+    - elk-net
+    restart: unless-stopped
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.19.11
+    container_name: kibana
+    environment:
+      ELASTICSEARCH_HOSTS: https://elasticsearch:9200
+      ELASTICSEARCH_USERNAME: kibana_system
+      ELASTICSEARCH_PASSWORD: ${KIBANA_SYSTEM_PASSWORD:?Set KIBANA_SYSTEM_PASSWORD
+        in elk/.env}
+      ELASTICSEARCH_SSL_CERTIFICATEAUTHORITIES: /usr/share/kibana/config/certs/ca/ca.crt
+      ELASTICSEARCH_SSL_VERIFICATIONMODE: certificate
+      SERVER_SSL_ENABLED: 'true'
+      SERVER_SSL_CERTIFICATE: /usr/share/kibana/config/certs/kibana/kibana.crt
+      SERVER_SSL_KEY: /usr/share/kibana/config/certs/kibana/kibana.key
+      XPACK_SECURITY_ENCRYPTIONKEY: ${XPACK_SECURITY_ENCRYPTIONKEY:?Set XPACK_SECURITY_ENCRYPTIONKEY
+        in elk/.env}
+      XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY: ${XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY:?Set
+        XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY in elk/.env}
+      XPACK_REPORTING_ENCRYPTIONKEY: ${XPACK_REPORTING_ENCRYPTIONKEY:?Set XPACK_REPORTING_ENCRYPTIONKEY
+        in elk/.env}
+    volumes:
+    - ./certs:/usr/share/kibana/config/certs:ro
+    ports:
+    - ${SOC_BIND_ADDRESS:-127.0.0.1}:5601:5601
+    depends_on:
+    - elasticsearch
+    networks:
+    - elk-net
+    restart: unless-stopped
+networks:
+  elk-net: null
+volumes:
+  es-data: null
